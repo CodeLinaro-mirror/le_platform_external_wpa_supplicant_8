@@ -3627,7 +3627,8 @@ static int wpa_supplicant_event_associnfo(struct wpa_supplicant *wpa_s,
 				resp_elems.eht_capabilities;
 
 			struct supported_chan_width sta_supported_chan_width =
-				get_supported_channel_width(&req_elems);
+				get_supported_channel_width(&req_elems,
+							    data->assoc_info.freq);
 			enum chan_width ap_operation_chan_width =
 				get_operation_channel_width(&resp_elems);
 			if (wpa_s->connection_vht || wpa_s->connection_he ||
