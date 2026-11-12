@@ -2138,7 +2138,6 @@ int wpa_supplicant_set_suites(struct wpa_supplicant *wpa_s,
 		rsne_parsed = true;
 
 	if (bss_sp && ssid->security_profiles && rsne_parsed &&
-	    ssid->security_profiles &&
 	    (sel_sp = security_profile_select_best(bss_sp,
 						   ssid->security_profiles))) {
 		wpa_dbg(wpa_s, MSG_DEBUG,
