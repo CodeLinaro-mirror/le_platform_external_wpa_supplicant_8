@@ -1155,8 +1155,6 @@ struct wpa_supplicant {
 		struct os_reltime last_unprot_disconnect;
 		bool auth_comeback_pending; /* waiting for auth comeback timer
 					     * after AUTH_REFUSED_TEMPORARILY */
-		bool auth_comeback_no_pmksa; /* comeback retry must skip PMKSA
-					      * caching (802.1X) */
 		enum { HT_SEC_CHAN_UNKNOWN,
 		       HT_SEC_CHAN_ABOVE,
 		       HT_SEC_CHAN_BELOW } ht_sec_chan;

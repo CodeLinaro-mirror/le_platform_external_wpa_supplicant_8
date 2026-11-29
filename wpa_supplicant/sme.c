@@ -871,24 +871,6 @@ static void sme_check_802_1x_pmksa_caching(struct wpa_supplicant *wpa_s,
 	     WPA_DRIVER_FLAGS2_ASSOCIATION_FRAME_ENCRYPTION))
 		wpa_s->auth_1x->derive_ptk = true;
 
-	/*
-	 * Skip PMKSA caching on a comeback retry (AUTH_REFUSED_TEMPORARILY
-	 * was received on the previous attempt).  The AP ran SA Query to
-	 * verify the existing session; the retry must perform a fresh full
-	 * EAP exchange so the AP can establish a new security association.
-	 * Clear the flag so subsequent normal re-authentications can still
-	 * use PMKSA caching.
-	 */
-	if (wpa_s->sme.auth_comeback_no_pmksa) {
-		wpa_dbg(wpa_s, MSG_DEBUG,
-			"IEEE 802.1X: Skipping PMKSA caching on comeback retry");
-		wpa_s->sme.auth_comeback_no_pmksa = false;
-		/* Clear current PMKSA so the PMKID is not included in the
-		 * RSNE of Auth frame 1, forcing a fresh full EAP exchange. */
-		pmksa_cache_clear_current(wpa_s->wpa);
-		return;
-	}
-
 	if (wpa_s->auth_1x->derive_ptk &&
 	    pmksa_cache_set_current(wpa_s->wpa, NULL, peer_addr, ssid, 0, NULL,
 				    key_mgmt, false) == 0) {
@@ -4221,13 +4203,6 @@ static void sme_process_802_1x_auth_response(struct wpa_supplicant *wpa_s,
 					     wpa_s, NULL);
 			if (sme_try_auth_comeback(wpa_s, auth->ies,
 						  auth->ies_len)) {
-				/*
-				 * Mark that the comeback retry must not use
-				 * PMKSA caching.  The AP is running SA Query
-				 * to verify the existing session; the retry
-				 * should perform a fresh full EAP exchange.
-				 */
-				wpa_s->sme.auth_comeback_no_pmksa = true;
 				wpa_msg(wpa_s, MSG_INFO,
 					WPA_EVENT_AUTH_REJECT MACSTR
 					" auth_type=%u auth_transaction=%u"
@@ -6093,7 +6068,6 @@ void sme_clear_on_disassoc(struct wpa_supplicant *wpa_s)
 	sme_stop_sa_query(wpa_s);
 	eloop_cancel_timeout(sme_auth_comeback_timer, wpa_s, NULL);
 	wpa_s->sme.auth_comeback_pending = false;
-	wpa_s->sme.auth_comeback_no_pmksa = false;
 }
 
 
