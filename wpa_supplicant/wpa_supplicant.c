@@ -4708,6 +4708,7 @@ static u8 * wpas_populate_assoc_ies(
 			}
 
 			if (pmksa_found == 0) {
+				eapol_sm_notify_pmkid_attempt(wpa_s->eapol);
 #if defined(CONFIG_SAE) || defined(CONFIG_FILS)
 				pmksa_cached = 1;
 #endif /* CONFIG_SAE || CONFIG_FILS */
