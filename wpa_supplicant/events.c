@@ -5465,8 +5465,13 @@ static int wpa_supplicant_event_assoc(struct wpa_supplicant *wpa_s,
 		}
 	}
 
+	/*
+	 * RSN parameters are not renegotiated with an SMD BSS transition, so
+	 * keep using the ones from the SMD-level association.
+	 */
 	if (!(wpa_s->drv_flags & WPA_DRIVER_FLAGS_SME) &&
-	    data && wpa_supplicant_use_own_rsne_params(wpa_s, data) < 0)
+	    data && !data->assoc_info.smd.transition &&
+	    wpa_supplicant_use_own_rsne_params(wpa_s, data) < 0)
 		return -1;
 
 	multi_ap_set_4addr_mode(wpa_s);
